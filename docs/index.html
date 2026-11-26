@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>parsieval · Persian &amp; Bilingual LLM Output Grader</title>
+  <meta name="description" content="Offline Persian and bilingual LLM evaluator for ZWNJ half-spaces, Arabic yeh/kaf leakage, bidi safety, and digit consistency." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#120e0a; --surface:#1b1510; --surface2:#261e16; --border:#3b2f23; --text:#f5efe6; --muted:#b6a897; --accent:#f2b84b; --accent2:#d9822b; --on-accent:#1a1106; --ok:#34d399; --bad:#f87171; }
+    [data-theme="light"] { --bg:#faf4e6; --surface:#fffdf8; --surface2:#f2e9d8; --border:#dfd2bc; --text:#1c1610; --muted:#5e5042; --accent:#b8470a; --accent2:#92400e; --on-accent:#fffdf8; --ok:#059669; --bad:#dc2626; }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn",system-ui,sans-serif;line-height:1.65}
+    code,pre,textarea{font-family:"JetBrains Mono","Vazirmatn",monospace}
+    .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+    .badge{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);color:var(--accent)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:10px;font-family:inherit;font-size:.88rem;text-decoration:none}
+    button:hover,.btn:hover{border-color:var(--accent)}
+    .btn-primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
+    .hero,.lab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:20px}
+    h1{margin:0 0 10px;font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.2}
+    .lead{color:var(--muted);margin:0 0 16px;max-width:72ch}
+    pre{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem;margin:0}
+    textarea{width:100%;min-height:140px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.86rem}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+    @media(max-width:760px){.split{grid-template-columns:1fr}}
+    footer{margin-top:36px;color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    footer a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span>📐 parsieval</span><span class="badge">v1.0.0 · MIT</span></div>
+      <div class="controls">
+        <button id="langBtn" type="button">فارسی / EN</button>
+        <button id="themeBtn" type="button">☀️ / 🌙</button>
+        <a class="btn" href="https://github.com/mrzroot/parsieval" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://mrzroot.github.io/">mrzroot</a>
+      </div>
+    </header>
+    <section class="hero">
+      <h1 data-i18n="title">Persian &amp; Bilingual LLM Quality Grader</h1>
+      <p class="lead" data-i18n="lead">Evaluate LLM responses offline for ZWNJ half-space preservation, Arabic yeh/kaf leakage, Trojan Source bidi controls, numeral consistency, and JSON conformance.</p>
+      <pre><code>parsieval score response.txt --strict --json
+parsieval compare model_a.txt model_b.txt --json</code></pre>
+    </section>
+    <section class="lab">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0" data-i18n="labTitle">Browser Persian Output Grader</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="badBtn" type="button" data-i18n="badBtn">Broken Sample</button>
+          <button id="goodBtn" type="button" data-i18n="goodBtn">Clean Sample</button>
+          <button class="btn-primary" id="gradeBtn" type="button" data-i18n="grade">Grade Output</button>
+        </div>
+      </div>
+      <div class="split">
+        <textarea id="txtIn" dir="rtl"></textarea>
+        <pre id="out"></pre>
+      </div>
+    </section>
+    <footer>
+      <span>parsieval · Mohammadreza Zare (<a href="https://github.com/mrzroot">mrzroot</a>)</span>
+      <span data-i18n="foot">Zero runtime dependencies · Python 3.9+</span>
+    </footer>
+  </div>
+  <script>
+    const GOOD = "این سامانه درخواست‌ها را با دقت ۱۲۰ موردی بررسی می‌کند و وضعیت را در `POST /v1/eval` ثبت می‌کند.";
+    const BAD = "اين كتاب مي رود و تعداد 12 و ۱۲ و \u202eخطر دارد.";
+    document.getElementById("txtIn").value = BAD;
+    const I18N = {
+      en: { title:"Persian & Bilingual LLM Quality Grader", lead:"Evaluate LLM responses offline for ZWNJ half-space preservation, Arabic yeh/kaf leakage, Trojan Source bidi controls, numeral consistency, and JSON conformance.", labTitle:"Browser Persian Output Grader", badBtn:"Broken Sample", goodBtn:"Clean Sample", grade:"Grade Output", foot:"Zero runtime dependencies · Python 3.9+" },
+      fa: { title:"ارزیاب کیفیت خروجی فارسی و دوزبانهٔ LLM", lead:"پاسخ مدل‌های هوش مصنوعی را از نظر نیم‌فاصله، نشت حروف عربی ي/ك، کاراکترهای مخرب Bidi و یکدستی ارقام آفلاین امتیازدهی کنید.", labTitle:"سنجش آنلاین کیفیت متن فارسی", badBtn:"نمونهٔ معیوب", goodBtn:"نمونهٔ استاندارد", grade:"ارزیابی پاسخ", foot:"بدون وابستگی خارجی · پایتون ۳٫۹+" }
+    };
+    let lang = "en";
+    function grade(){
+      const s = document.getElementById("txtIn").value;
+      const issues = [];
+      let pen = 0;
+      const ar = s.match(/[\u064a\u0643\u0629]/g) || [];
+      if (ar.length) { pen += Math.min(25, ar.length * 5); issues.push(`[ERROR] ARABIC_YEH_KAF (${ar.length})`); }
+      const bidi = s.match(/[\u202a-\u202e\u2066-\u2069]/g) || [];
+      if (bidi.length) { pen += 25; issues.push(`[ERROR] BIDI_TROJAN_CONTROL (${bidi.length})`); }
+      const affix = s.match(/(?:\s|^)(?:می|نمی)\s+\S+|\S+\s+(?:ها|های|هایی|ام|ات|اش)(?=\s|$|[.،؛:])/g) || [];
+      if (affix.length) { pen += Math.min(20, affix.length * 4); issues.push(`[WARN]  MISSING_ZWNJ_AFFIX (${affix.length}): ${affix[0].trim()}`); }
+      const hasFaD = /[\u06f0-\u06f9]/.test(s);
+      const prose = s.replace(/`[^`]+`/g, " ");
+      const hasEnD = /(^|\s)[0-9]+(\s|$)/.test(prose);
+      if (hasFaD && hasEnD) { pen += 15; issues.push("[WARN]  MIXED_DIGIT_SETS (persian + ascii)"); }
+      const score = Math.max(0, 100 - pen);
+      document.getElementById("out").textContent = `SCORE: ${score}/100\nZWNJ count: ${(s.match(/\u200c/g)||[]).length}\n\n` + (issues.join("\n") || "Clean Persian typography & orthography!");
+    }
+    document.getElementById("badBtn").onclick = () => { document.getElementById("txtIn").value = BAD; grade(); };
+    document.getElementById("goodBtn").onclick = () => { document.getElementById("txtIn").value = GOOD; grade(); };
+    document.getElementById("gradeBtn").onclick = grade;
+    document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "fa" : "en"; document.documentElement.lang = lang; document.documentElement.dir = lang === "fa" ? "rtl" : "ltr"; document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if(I18N[lang][k]) el.textContent = I18N[lang][k]; }); };
+    document.getElementById("themeBtn").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; };
+    grade();
+  </script>
+</body>
+</html>

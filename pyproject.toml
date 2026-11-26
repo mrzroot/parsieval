@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parsieval"
+dynamic = ["version"]
+description = "Offline Persian and bilingual LLM output evaluator for ZWNJ/half-space fidelity, Arabic ي/ك leakage, bidi safety, digit consistency, and structured formatting."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mohammadreza Zare" }]
+keywords = ["persian", "nlp", "llm", "evaluation", "bidi", "zwnj", "ai", "benchmarks"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Persian",
+  "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.scripts]
+parsieval = "parsieval.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "parsieval.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["parsieval*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
