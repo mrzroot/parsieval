@@ -1,3 +1,5 @@
+<p align="center"><a href="https://mrzroot.github.io/parsieval/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="parsieval (پارسی‌اِوَل): Persian & bilingual LLM eval" width="100%"></picture></a></p>
+
 <div dir="rtl">
 
 # parsieval · ارزیاب آفلاین کیفیت خروجی فارسیِ LLM
